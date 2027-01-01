@@ -1,0 +1,307 @@
+{
+  "info": {
+    "name": "Tủ sách xóm",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Lan đăng nhập",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{goc}}/dang-nhap",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ten\": \"Lan\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Mã là 200\", () => pm.response.to.have.status(200));",
+              "pm.environment.set(\"token_lan\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Minh đăng nhập",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{goc}}/dang-nhap",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ten\": \"Minh\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Mã là 200\", () => pm.response.to.have.status(200));",
+              "pm.environment.set(\"token_minh\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đăng nhập mà quên tên",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{goc}}/dang-nhap",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Mã là 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Xem sách còn trên tủ",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{goc}}/sach?con=true",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Mã là 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cuốn nào cũng đang rảnh\", () => {",
+              "  for (const s of pm.response.json()) pm.expect(s.nguoi_muon).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mượn mà chưa đăng nhập",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{goc}}/sach/2/muon",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Mã là 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lan mượn cuốn số 2",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{goc}}/sach/2/muon",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_lan}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Mã là 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Đứng tên Lan\", () => pm.expect(pm.response.json().nguoi_muon).to.eql(\"Lan\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Minh mượn lại đúng cuốn đó",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{goc}}/sach/2/muon",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_minh}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Mã là 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Xem lại cuốn số 2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{goc}}/sach",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Vẫn đứng tên Lan\", () => {",
+              "  const s = pm.response.json().find((x) => x.id === 2);",
+              "  pm.expect(s.nguoi_muon).to.eql(\"Lan\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mượn cuốn không có",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{goc}}/sach/999/muon",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_lan}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Mã là 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lan trả sách, để lần sau chạy lại được",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{goc}}/sach/2/tra",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_lan}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Mã là 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
